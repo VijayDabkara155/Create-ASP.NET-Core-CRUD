@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sqlserver
+    environment:
+      SA_PASSWORD: "YourStrong!Passw0rd"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    networks:
+      - app-network
+    restart: unless-stopped
+    volumes:
+      - ./sql-init:/docker-entrypoint-initdb.d  # Mount init SQL
+
+  crudapi:
+    build:
+      context: ./project/backend/CrudApi
+      dockerfile: Dockerfile
+    container_name: crudapi
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=CrudDb;User Id=sa;Password=YourStrong!Passw0rd;TrustServerCertificate=True;"
+      DOTNET_RUNNING_IN_CONTAINER: "true"
+    depends_on:
+      - sqlserver
+    ports:
+      - "5000:80"
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    container_name: adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+

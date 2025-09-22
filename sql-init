@@ -1,0 +1,4 @@
+-- ./sql-init/init.sql
+CREATE DATABASE CrudDb;
+GO
+
