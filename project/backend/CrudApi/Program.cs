@@ -15,6 +15,13 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// ✅ Apply migrations automatically at startup
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate(); // Creates DB & applies migrations
+}
+
 // Configure middleware
 if (app.Environment.IsDevelopment())
 {
